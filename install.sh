@@ -3,6 +3,7 @@
 # CMakeLists can say find_package(latch) and link latch::latch.
 #
 #   ./install.sh                 build, then install to /usr/local (sudo if needed)
+#   ./install.sh --release   the same: this always builds a release
 #   ./install.sh --prefix DIR    install to DIR (e.g. ~/.local -- no sudo)
 #
 # Writes share/latch/install-manifest.txt listing every path installed, which
@@ -11,11 +12,17 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
+# This always builds a release; --release is accepted so every app's installer
+# takes the same option.
+rel_args=()
+for a in "$@"; do if [ "$a" != --release ]; then rel_args+=("$a"); fi; done
+set -- ${rel_args[@]+"${rel_args[@]}"}
+
 PREFIX=/usr/local
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --prefix) shift; PREFIX="${1:?--prefix needs a directory}" ;;
-        -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
         *) echo "install.sh: unknown option: $1" >&2; exit 2 ;;
     esac
     shift
